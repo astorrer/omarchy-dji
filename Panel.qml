@@ -44,13 +44,13 @@ Panel {
       return strings.t(dji.job === "clean" ? "tooltip.cleaning" : "tooltip.importing").arg(Math.round(fraction * 100))
         .arg(dji.progress.index).arg(dji.progress.files)
     if (card) return strings.t("tooltip.card").arg(cameraName).arg(pending)
-    if (dji.state.unmounted.length) return strings.t("tooltip.unmounted").arg(dji.state.unmounted[0])
+    if (dji.scan.unmounted.length) return strings.t("tooltip.unmounted").arg(dji.scan.unmounted[0])
     return strings.t("title")
   }
 
   function writeSetting(key, value) {
     var entry = { id: moduleName }
-    for (var k in root.settings) if (k !== "id") entry[k] = root.settings[k]
+    for (let k in root.settings) if (k !== "id") entry[k] = root.settings[k]
     entry[key] = value
     root.settings = entry
     if (root.bar && root.bar.shell && typeof root.bar.shell.updateEntryInline === "function")
@@ -72,7 +72,7 @@ Panel {
     if (r.kind === "ejected") return strings.t(r.poweredOff ? "result.ejected" : "result.unmounted")
     if (r.kind === "error") return strings.t("result.failed").arg(r.message)
     if (r.mode === "clean") {
-      var cleaned = [strings.tn("result.removed", r.deleted).arg(r.deleted)]
+      let cleaned = [strings.tn("result.removed", r.deleted).arg(r.deleted)]
       if (r.proxiesDeleted > 0) cleaned.push(strings.tn("result.proxies", r.proxiesDeleted).arg(r.proxiesDeleted))
       if (r.kept > 0) cleaned.push(strings.tn("result.kept", r.kept).arg(r.kept))
       return cleaned.join(" · ")
@@ -84,9 +84,14 @@ Panel {
     return parts.join(" · ")
   }
 
+  // On a left or right bar the slot is the bar's width and the icon stacks
+  // along it; hidden, it takes no room on either axis.
+  readonly property bool vertical: bar ? bar.vertical : false
+  readonly property int barSize: bar ? bar.barSize : Style.bar.sizeHorizontal
+
   visible: dji.connected || dji.importing || dji.alwaysShowIcon || opened
-  implicitWidth: visible ? button.implicitWidth : 0
-  implicitHeight: button.implicitHeight
+  implicitWidth: visible ? (vertical ? barSize : button.implicitWidth) : 0
+  implicitHeight: visible ? button.implicitHeight : 0
 
   onOpenedChanged: if (!opened) cleanConfirmOpen = false
   else {
@@ -103,7 +108,7 @@ Panel {
     onFolderPicked: function(path) { root.writeSetting("importPath", path) }
   }
 
-  ShellIpc {
+  Commons.ShellIpc {
     target: root.ipcTarget
     function open(): void { root.open() }
     function close(): void { root.close() }
@@ -227,14 +232,14 @@ Panel {
 
         BodyText {
           visible: !root.card
-          text: dji.state.unmounted.length
-            ? strings.t("empty.unmounted").arg(dji.state.unmounted[0])
+          text: dji.scan.unmounted.length
+            ? strings.t("empty.unmounted").arg(dji.scan.unmounted[0])
             : strings.t("empty.help")
         }
 
         BodyText {
-          visible: dji.state.error !== ""
-          text: dji.state.error
+          visible: dji.scan.error !== ""
+          text: dji.scan.error
           color: root.urgent
         }
 
