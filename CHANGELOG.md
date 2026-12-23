@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.4 — 2026-12-23
+
+Compatibility with Omarchy 4.5 / 4.6+ (Qt 6.12):
+
+- The DJI icon reads its default color as `Commons.Color.foreground`. Qt 6.12
+  adds a `Color` type of its own to QtQuick that shadows a bare `Color`.
+- On a left or right (vertical) bar, the widget takes the bar's width, and it
+  takes no room on either axis while hidden.
+- The service's scan result is now `scan`, no longer `state`, which overrode
+  the `state` property every Item already has.
+- `ShellIpc` is referenced as `Commons.ShellIpc`, matching the shell's qmldir,
+  and loop and block variables use `let`.
+
 ## 0.1.3 — 2026-11-18
 
 Follow-up fixes from HANCORE-linux's marketplace review of 0.1.2:

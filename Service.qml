@@ -24,9 +24,9 @@ Item {
     dest: importPath, photos: includePhotos, proxies: includeProxies
   })
 
-  property var state: ({ cards: [], unmounted: [], error: "" })
-  readonly property var card: state.cards.length > 0 ? state.cards[0] : null
-  readonly property bool connected: card !== null || state.unmounted.length > 0
+  property var scan: ({ cards: [], unmounted: [], error: "" })
+  readonly property var card: scan.cards.length > 0 ? scan.cards[0] : null
+  readonly property bool connected: card !== null || scan.unmounted.length > 0
   property bool importing: false   // true while any job (import or clean) runs
   property string job: ""          // "import" | "clean"
   property bool ejecting: false
@@ -57,8 +57,8 @@ Item {
     if (!parsed) return
     var next = Model.normalizeState(parsed)
     if (_seeded && notifyOnConnect && !importing) {
-      var fresh = Model.arrivals(_seen, next.cards)
-      for (var i = 0; i < fresh.length; i++) {
+      let fresh = Model.arrivals(_seen, next.cards)
+      for (let i = 0; i < fresh.length; i++) {
         notify(t("notify.connected").arg(Model.displayName(fresh[i].folder)),
           tn("notify.ready", Model.newFiles(fresh[i])).arg(Model.newFiles(fresh[i]))
             .arg(Model.formatBytes(fresh[i].newBytes)))
@@ -66,7 +66,7 @@ Item {
     }
     _seen = Model.mountSet(next.cards)
     _seeded = true
-    state = next
+    scan = next
   }
 
   function notify(title, body) {

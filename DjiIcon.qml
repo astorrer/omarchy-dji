@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.Commons
+import qs.Commons as Commons
 
 // The DJI wordmark from the dji.com site footer
 // (https://www-cdn.djiits.com/dps/176201ad61d0753e17d860c4ca117932.svg),
@@ -10,7 +11,7 @@ Item {
   id: root
 
   property real iconSize: Style.font.icon
-  property color color: Color.foreground
+  property color color: Commons.Color.foreground
   property bool dimmed: false
 
   readonly property real inkW: 40.72
